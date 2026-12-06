@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  PING-PONG PINBALL
+  A retro pinball game where the flippers are table tennis rackets
+  and the ball is a football. Pure HTML + CSS + JS, no libraries.
+
+  Files:
+    index.html  -> page structure (this file)
+    style.css   -> retro arcade cabinet look, CRT scanlines, pixel font
+    game.js     -> physics, drawing, controls, scoring, sound
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ping-Pong Pinball</title>
+
+  <!-- Pixel-style arcade font. If offline, CSS falls back to a monospace font. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- The whole arcade cabinet -->
+  <main id="cabinet">
+
+    <!-- Marquee: the lit-up sign at the top of an arcade machine -->
+    <h1 id="marquee">PING<span>-</span>PONG <em>PINBALL</em></h1>
+
+    <!-- Heads-up display: score, balls left, high score.
+         game.js writes into these spans every time the values change. -->
+    <header id="hud">
+      <div>SCORE<br><span id="score">0</span></div>
+      <div>BALL<br><span id="balls">3</span></div>
+      <div>MULTI<br><span id="multi">x1</span></div>
+      <div>HI<br><span id="hiscore">0</span></div>
+    </header>
+
+    <!-- The "screen": canvas where the table is drawn + overlay for menus -->
+    <section id="screen">
+      <!-- Internal resolution is 400x700; CSS scales it to fit the window -->
+      <canvas id="game" width="400" height="700"></canvas>
+
+      <!-- Title / Game Over / Pause overlay. game.js changes its text and toggles it. -->
+      <div id="overlay">
+        <h2 id="overlay-title">PING-PONG<br>PINBALL</h2>
+        <p id="overlay-text">Light up G-O-A-L for a bonus!</p>
+        <p class="blink" id="overlay-prompt">PRESS SPACE OR TAP</p>
+      </div>
+    </section>
+
+    <!-- Control hints shown under the screen -->
+    <footer id="controls">
+      <p><kbd>Z</kbd>/<kbd>←</kbd> left racket &nbsp; <kbd>M</kbd>/<kbd>→</kbd> right racket</p>
+      <p><kbd>SPACE</kbd> hold &amp; release to launch &nbsp; <kbd>P</kbd> pause</p>
+      <p class="touch-hint">Touch: tap left / right half. Hold to launch.</p>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

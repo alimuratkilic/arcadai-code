@@ -1,0 +1,172 @@
+/*
+  PING-PONG PINBALL — style.css
+  Gives the page a retro arcade-cabinet look:
+  - dark background, neon colours, pixel font
+  - CRT scanline + vignette overlay on the game screen
+  - blinking "insert coin" style prompt
+*/
+
+/* ---------- Colour palette (CSS variables so it's easy to re-theme) ---------- */
+:root {
+  --bg: #0b0b14;           /* room darkness behind the cabinet */
+  --cabinet: #1a1033;      /* cabinet body */
+  --neon-pink: #ff3d8b;
+  --neon-cyan: #3df2ff;
+  --neon-yellow: #ffe14d;
+  --neon-green: #46ff7a;
+  --text: #f4f4ff;
+  --font: 'Press Start 2P', 'Courier New', monospace;
+}
+
+/* ---------- Page reset & centring ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, #1d1240 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;              /* no scrolling while playing */
+  user-select: none;             /* stop text selection when tapping fast */
+  -webkit-user-select: none;
+  touch-action: none;            /* stop pinch / scroll gestures on mobile */
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Cabinet ---------- */
+#cabinet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  background: linear-gradient(180deg, #2a1650 0%, var(--cabinet) 100%);
+  border: 4px solid #000;
+  border-radius: 14px;
+  /* layered shadows = pink neon trim around the cabinet */
+  box-shadow:
+    0 0 0 3px var(--neon-pink),
+    0 0 25px rgba(255, 61, 139, .55),
+    inset 0 0 30px rgba(0, 0, 0, .6);
+}
+
+/* ---------- Marquee title ---------- */
+#marquee {
+  font-size: clamp(10px, 2.2vh, 18px);
+  color: var(--neon-yellow);
+  text-shadow: 0 0 6px var(--neon-yellow), 3px 3px 0 #000;
+  letter-spacing: 2px;
+}
+#marquee span { color: var(--neon-pink); }
+#marquee em   { font-style: normal; color: var(--neon-cyan); text-shadow: 0 0 6px var(--neon-cyan), 3px 3px 0 #000; }
+
+/* ---------- HUD (score bar) ---------- */
+#hud {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  gap: 6px;
+  font-size: clamp(7px, 1.3vh, 11px);
+  text-align: center;
+  line-height: 1.7;
+}
+#hud div {
+  background: #000;
+  border: 2px solid #333;
+  padding: 4px 2px;
+  border-radius: 4px;
+}
+#hud span {
+  color: var(--neon-green);
+  text-shadow: 0 0 5px var(--neon-green);
+}
+
+/* ---------- Game screen ---------- */
+#screen {
+  position: relative;            /* lets overlay + scanlines sit on top */
+  /* height-driven scaling: canvas keeps its 4:7 ratio and fits the window */
+  height: min(76vh, 175vw);
+  aspect-ratio: 4 / 7;
+  border: 4px solid #000;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;    /* keep edges crisp = retro */
+}
+
+/* CRT scanlines: thin dark horizontal stripes over everything */
+#screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;          /* clicks pass through to the canvas */
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.55) 100%); /* vignette */
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Overlay (title / pause / game over) ---------- */
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+  padding: 20px;
+  background: rgba(5, 5, 20, .78);
+  z-index: 2;
+}
+#overlay.hidden { display: none; }   /* game.js toggles this class */
+
+#overlay h2 {
+  font-size: clamp(14px, 3.4vh, 28px);
+  line-height: 1.5;
+  color: var(--neon-pink);
+  text-shadow: 0 0 10px var(--neon-pink), 4px 4px 0 #000;
+}
+#overlay p {
+  font-size: clamp(7px, 1.4vh, 11px);
+  line-height: 1.8;
+  color: var(--neon-cyan);
+}
+
+/* Classic blinking "press start" text */
+.blink { animation: blink 1s steps(2, start) infinite; color: var(--neon-yellow) !important; }
+@keyframes blink { to { visibility: hidden; } }
+
+/* ---------- Controls footer ---------- */
+#controls {
+  font-size: clamp(6px, 1.05vh, 9px);
+  line-height: 2;
+  text-align: center;
+  color: #b9b0d8;
+}
+kbd {
+  font-family: var(--font);
+  background: #000;
+  color: var(--neon-yellow);
+  border: 1px solid #555;
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+/* Show the touch hint only on touch devices */
+.touch-hint { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .touch-hint { display: block; }
+}
