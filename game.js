@@ -35,7 +35,7 @@ const overlayPrompt = document.getElementById('overlay-prompt');
 
 // Physics tuning (units: pixels and seconds)
 const GRAVITY = 950;        // downward pull, px/s²  (table is "tilted")
-const MAX_SPEED = 1500;     // speed cap so the ball never tunnels through walls
+const MAX_SPEED = 1450;     // speed cap so the ball never tunnels through walls
 const STEP = 1 / 120;       // fixed physics step
 const SUBSTEPS = 4;         // extra precision: 4 sub-steps per step = 1/480 s
 
@@ -105,7 +105,7 @@ const bumpers = [
 
 // G-O-A-L rollover lanes at the top. Small dividers create 4 lanes.
 [97, 142, 187, 232, 277].forEach(x => addPolyline([[x, 95], [x, 135]], { bounce: 0.4 }));
-const rollovers = ['G', 'O', 'A', 'L'].map((letter, i) => ({
+const rollovers = ['H', 'E', 'Y', 'O'].map((letter, i) => ({
   letter, x: 120 + i * 45, y: 115, lit: false,
 }));
 
@@ -261,7 +261,7 @@ function updateFlippers(dt) {
   }
 }
 
-// Check G-O-A-L rollovers
+// Check h-e-y-o rollovers
 function checkRollovers() {
   for (const r of rollovers) {
     if (!r.lit && Math.hypot(ball.x - r.x, ball.y - r.y) < 16) {
@@ -274,7 +274,7 @@ function checkRollovers() {
   if (rollovers.every(r => r.lit)) {
     addScore(5000, 185, 170);
     game.multiplier = Math.min(game.multiplier + 1, 5);
-    game.banner = { text: 'GOAL!', life: 1.6 };
+    game.banner = { text: 'HEYO!', life: 1.6 };
     rollovers.forEach(r => (r.lit = false));
     [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'square'), i * 110));
   }
@@ -535,7 +535,7 @@ function drawRacket(f) {
   const rx = (RACKET_LEN - HANDLE_LEN) / 2 + 2;
   ctx.fillStyle = '#111';
   ctx.beginPath(); ctx.ellipse(bladeCX, 0, rx, 14, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = f.pressed ? '#ff4d4d' : '#d81e2a';
+  ctx.fillStyle = f.pressed ? '#2208b6' : '#d81e2a';
   ctx.beginPath(); ctx.ellipse(bladeCX, 0, rx - 2.5, 11.5, 0, 0, Math.PI * 2); ctx.fill();
   // little white shine = retro highlight pixel
   ctx.fillStyle = 'rgba(255,255,255,0.35)';
