@@ -42,6 +42,7 @@ const SUBSTEPS = 4;         // extra precision: 4 sub-steps per step = 1/480 s
 // Lane on the right side where the ball is launched from
 const LANE_LEFT = 350;      // x of the wall separating lane and playfield
 const LANE_RIGHT = 380;     // outer right wall
+let nightMode = false;
 
 /* =============================================================
    2. TABLE LAYOUT
@@ -139,6 +140,8 @@ const game = {
   score: 0,
   balls: 3,
   multiplier: 1,
+  nextExtra: 10000,
+  multExtra : 250000,
   hi: loadHiScore(),
   popups: [],          // floating "+100" texts
   banner: null,        // big centre message like "GOAL!"
@@ -343,6 +346,17 @@ function launch() {
 function addScore(points, x, y) {
   const gained = points * game.multiplier;
   game.score += gained;
+  if(game.score >= game.nextExtra) {
+    game.balls++;
+    game.nextExtra += 10000;
+    game.banner = { text: 'EXTRA BALL!', life: 2.1 };
+  }
+  if(game.score >= game.multExtra) {
+    game.multiplier = Math.min(game.multiplier + 1, 7);
+    game.multExtra += 250000;
+    game.banner = { text: 'ExTRA Multiplier', life: 1.3 };
+
+  }
   game.popups.push({ text: '+' + gained, x, y, life: 0.8 });
   updateHUD();
 }
@@ -419,7 +433,11 @@ function saveHiScore(v) {
 // Football pitch background: mowed grass stripes + faint white markings
 function drawPitch() {
   for (let y = 0; y < H; y += 50) {
-    ctx.fillStyle = (y / 50) % 2 ? '#0d5a2c' : '#0f6a33';
+    if(nightMode){
+      ctx.fillStyle = (y / 50) % 2 ? '#130065' : '#01003f';
+    } else {
+      ctx.fillStyle = (y / 50) % 2 ? '#0d5a2c' : '#0f6a33';
+    }
     ctx.fillRect(0, y, W, 50);
   }
   ctx.strokeStyle = 'rgba(255,255,255,0.18)';
@@ -703,6 +721,12 @@ window.addEventListener('keydown', e => {
       e.preventDefault();
       if (game.state === 'title' || game.state === 'over') startGame();
       else if (game.state === 'play') plunger.charging = true;
+      break;
+    case 'KeyR':
+      startGame();
+      break;
+    case 'KeyN':
+      nightMode = !nightMode;
       break;
     case 'KeyP': togglePause(); break;
   }
